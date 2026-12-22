@@ -70,3 +70,13 @@ class Operation(BaseModel):
 class OperationPage(BaseModel):
     items: list[Operation]
     next_cursor: int | None
+
+
+class ValidationIssue(BaseModel):
+    field: str
+    message: str
+
+
+class ValidationProblem(BaseModel):
+    detail: str
+    errors: list[ValidationIssue]

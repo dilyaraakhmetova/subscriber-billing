@@ -10,12 +10,14 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import ROOT, database_path
 from .db import migrate
-from .schemas import Charge, Operation, OperationPage, Phone, Subscriber, SubscriberCreate, TopUp, minor_units
+from .schemas import Charge, Operation, OperationPage, Phone, Subscriber, SubscriberCreate, TopUp, ValidationProblem, minor_units
 from .service import Billing
 
 MAX_ID = 2**63 - 1
 SubscriberId = Annotated[int, PathParam(ge=1, le=MAX_ID)]
-IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", max_length=128, pattern=r"^[!-~]+$")]
+KeyHeader = Header(alias="Idempotency-Key", max_length=128, pattern=r"^[!-~]+$")
+IdempotencyKey = Annotated[str, KeyHeader]
+OptionalKey = Annotated[str | None, KeyHeader]
 
 
 def create_app(db_path: Path | None = None) -> FastAPI:
@@ -27,7 +29,12 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         migrate(path)
         yield
 
-    api = FastAPI(title="Сервис баланса абонента", version="1.0.0", lifespan=lifespan)
+    api = FastAPI(
+        title="Сервис баланса абонента",
+        version="1.0.0",
+        lifespan=lifespan,
+        responses={422: {"model": ValidationProblem, "description": "Некорректный запрос"}},
+    )
 
     @api.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -46,7 +53,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             for item in error.errors()
         ]
         message = field_messages.get(details[0]["field"], "Проверьте формат и обязательные поля запроса.")
-        return JSONResponse(422, content={"detail": message, "errors": details})
+        return JSONResponse(status_code=422, content={"detail": message, "errors": details})
 
     @api.post("/subscribers", response_model=Subscriber, status_code=201, summary="Создать абонента")
     def create_subscriber(body: SubscriberCreate) -> Subscriber:
@@ -68,7 +75,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         )
 
     @api.post("/subscribers/{subscriber_id}/charge", response_model=Operation, summary="Списать с баланса")
-    def charge(subscriber_id: SubscriberId, body: Charge, key: IdempotencyKey = None) -> Operation:
+    def charge(subscriber_id: SubscriberId, body: Charge, key: OptionalKey = None) -> Operation:
         return billing.apply(
             subscriber_id, kind="charge", amount_minor=minor_units(body.amount),
             description=body.description, key=key,
