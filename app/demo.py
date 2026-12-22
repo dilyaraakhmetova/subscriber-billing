@@ -6,7 +6,7 @@ from .db import migrate
 from .schemas import SubscriberCreate, minor_units
 from .service import Billing
 
-DEMO_PHONE = "+79990000001"
+DEMO_PHONE = "+77000000001"
 
 
 def seed_demo(path: Path) -> int:

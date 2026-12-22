@@ -8,15 +8,15 @@ import { ApiError, billing, type Operation, type OperationPage, type Subscriber 
 import "./style.css";
 
 const emptyPage: OperationPage = { items: [], next_cursor: null };
-const numberFormat = new Intl.NumberFormat("ru-RU");
-const dateFormat = new Intl.DateTimeFormat("ru-RU", {
+const numberFormat = new Intl.NumberFormat("ru-KZ");
+const dateFormat = new Intl.DateTimeFormat("ru-KZ", {
   day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
 });
 const demoId = new URLSearchParams(location.search).get("subscriber");
 
 function formatMoney(value: string) {
-  const [rubles, cents] = value.split(".");
-  return `${numberFormat.format(BigInt(rubles))},${cents}`;
+  const [tenge, tiyn] = value.split(".");
+  return `${numberFormat.format(BigInt(tenge))},${tiyn}`;
 }
 
 function errorText(error: unknown) {
@@ -55,7 +55,7 @@ function CreateDialog({
       </div>
       <form className="stack" onSubmit={submit}>
         <label>Имя<input name="name" required maxLength={100} placeholder="Анна Смирнова" autoFocus /></label>
-        <label>Номер телефона<input name="phone" type="tel" required maxLength={40} placeholder="+7 999 000-00-02" /></label>
+        <label>Номер телефона<input name="phone" type="tel" required maxLength={40} placeholder="+7 700 000-00-02" /></label>
         {error && <Notice>{error}</Notice>}
         <button className="button primary" disabled={busy}>{busy ? "Сохранение…" : "Создать абонента"}</button>
       </form>
@@ -90,8 +90,8 @@ function History({
                     <div><strong>{credit ? "Пополнение" : "Списание"}</strong><span>{item.description}</span></div>
                   </div></td>
                   <td className="date"><time dateTime={item.created_at}>{dateFormat.format(new Date(item.created_at))}</time></td>
-                  <td className={credit ? "value positive" : "value"}>{credit ? "+" : "−"}{formatMoney(item.amount)} ₽</td>
-                  <td className="value">{formatMoney(item.balance_after)} ₽</td>
+                  <td className={credit ? "value positive" : "value"}>{credit ? "+" : "−"}{formatMoney(item.amount)} ₸</td>
+                  <td className="value">{formatMoney(item.balance_after)} ₸</td>
                 </tr>
               );
             })}</tbody>
@@ -264,7 +264,7 @@ function App() {
             </div>
             <input aria-label={mode === "phone" ? "Номер телефона" : "ID абонента"} required
               type={mode === "phone" ? "tel" : "text"} inputMode={mode === "phone" ? "tel" : "numeric"}
-              maxLength={mode === "phone" ? 40 : 19} placeholder={mode === "phone" ? "+7 999 000-00-01" : "Например, 1"}
+              maxLength={mode === "phone" ? 40 : 19} placeholder={mode === "phone" ? "+7 700 000-00-01" : "Например, 1"}
               value={query} onChange={(event) => setQuery(event.target.value)} disabled={!!busy} />
             <button className="button primary" disabled={!!busy}><Search size={17} /> {busy === "find" ? "Поиск…" : "Найти"}</button>
           </form>
@@ -276,7 +276,7 @@ function App() {
             <div className="workspace">
               <section className="balance-card" aria-label="Баланс и данные абонента">
                 <div className="balance-label"><Wallet size={19} /> Текущий баланс</div>
-                <div className="balance-figure" aria-live="polite">{formatMoney(subscriber.balance)} <span>₽</span></div>
+                <div className="balance-figure" aria-live="polite">{formatMoney(subscriber.balance)} <span>₸</span></div>
                 <div className="account">
                   <span className="account-avatar"><UserRound size={21} /></span>
                   <div className="account-data"><strong>{subscriber.name}</strong><span><Phone size={13} /> {subscriber.phone}</span></div>
@@ -294,7 +294,7 @@ function App() {
                 <form className="stack" onSubmit={transact}>
                   <label>Сумма
                     <span className="amount-input"><input required inputMode="decimal" maxLength={15} placeholder="0,00"
-                      value={amount} onChange={(event) => setAmount(event.target.value)} disabled={!!busy} /><span aria-hidden="true">₽</span></span>
+                      value={amount} onChange={(event) => setAmount(event.target.value)} disabled={!!busy} /><span aria-hidden="true">₸</span></span>
                   </label>
                   {type === "charge" && <label>Описание<input required maxLength={250}
                     placeholder="Например, абонентская плата" value={description}

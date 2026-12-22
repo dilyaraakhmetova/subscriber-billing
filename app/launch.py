@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--demo", action="store_true", help="Открыть отдельную базу с демонстрационным абонентом.")
     parser.add_argument("--no-open", action="store_true", help="Оставить браузер закрытым.")
     args = parser.parse_args()
-    path = ROOT / "data" / "demo.sqlite3" if args.demo else database_path()
+    path = ROOT / "data" / "demo-kzt.sqlite3" if args.demo else database_path()
     suffix = f"?subscriber={seed_demo(path)}" if args.demo else ""
     host = os.getenv("BILLING_HOST", "127.0.0.1")
     port = int(os.getenv("BILLING_PORT", "8000"))

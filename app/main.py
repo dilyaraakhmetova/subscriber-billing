@@ -39,7 +39,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     @api.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
         field_messages = {
-            "amount": "Введите положительную сумму в рублях строкой, например «125.50», с точностью до копеек.",
+            "amount": "Введите положительную сумму в тенге строкой, например «125.50», с точностью до тиына.",
             "phone": "Введите телефон с кодом страны, от 8 до 15 цифр.",
             "name": "Введите имя длиной от 1 до 100 символов.",
             "description": "Введите описание длиной от 1 до 250 символов.",

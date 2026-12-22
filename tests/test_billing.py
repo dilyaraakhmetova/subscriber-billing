@@ -15,7 +15,7 @@ def client(tmp_path):
 
 @pytest.fixture
 def account(client):
-    response = client.post("/subscribers", json={"phone": "+7 (999) 000-00-07", "name": "Иван"})
+    response = client.post("/subscribers", json={"phone": "+7 (700) 000-00-07", "name": "Иван"})
     assert response.status_code == 201
     return f"/subscribers/{response.json()['id']}"
 
@@ -70,10 +70,10 @@ def test_key_required_and_cannot_repeat_with_different_amount(client, account):
 
 
 def test_phone_lookup_and_duplicate_number(client, account):
-    found = client.get("/subscribers", params={"phone": "79990000007"})
+    found = client.get("/subscribers", params={"phone": "77000000007"})
     assert found.status_code == 200
     assert found.json() == client.get(account).json()
-    duplicate = client.post("/subscribers", json={"phone": "+79990000007", "name": "Олег"})
+    duplicate = client.post("/subscribers", json={"phone": "+77000000007", "name": "Олег"})
     assert duplicate.status_code == 409
     for suffix in ("", "/operations"):
         assert client.get(f"/subscribers/999{suffix}").status_code == 404
@@ -129,7 +129,7 @@ def test_concurrent_top_ups_with_same_key_write_once(client, account):
 def test_migration_reopen_preserves_data(tmp_path):
     path = tmp_path / "reopen.sqlite"
     with TestClient(create_app(path)) as client:
-        subscriber = client.post("/subscribers", json={"phone": "+79990000003", "name": "Иван"}).json()
+        subscriber = client.post("/subscribers", json={"phone": "+77000000003", "name": "Иван"}).json()
         account = f"/subscribers/{subscriber['id']}"
         assert top_up(client, account, "8.50").status_code == 200
 

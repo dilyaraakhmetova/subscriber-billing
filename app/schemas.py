@@ -9,18 +9,18 @@ MONEY_PATTERN = r"(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,2})?"
 
 
 def minor_units(amount: str) -> int:
-    rubles, _, kopecks = amount.partition(".")
-    return int(rubles) * 100 + int(kopecks.ljust(2, "0"))
+    tenge, _, tiyn = amount.partition(".")
+    return int(tenge) * 100 + int(tiyn.ljust(2, "0"))
 
 
 def money(amount_minor: int) -> str:
-    rubles, kopecks = divmod(amount_minor, 100)
-    return f"{rubles}.{kopecks:02d}"
+    tenge, tiyn = divmod(amount_minor, 100)
+    return f"{tenge}.{tiyn:02d}"
 
 
 def positive_amount(value: str) -> str:
     if not re.fullmatch(MONEY_PATTERN, value) or not 0 < minor_units(value) <= MAX_MINOR:
-        raise ValueError("Введите положительную сумму в рублях, до двух знаков после точки.")
+        raise ValueError("Введите положительную сумму в тенге (KZT), до двух знаков после точки.")
     return value
 
 
@@ -51,7 +51,7 @@ class Subscriber(BaseModel):
 
 
 class TopUp(BaseModel):
-    amount: Amount = Field(examples=["125.50"], description="Положительная десятичная строка в рублях.")
+    amount: Amount = Field(examples=["125.50"], description="Положительная десятичная строка в тенге (KZT).")
 
 
 class Charge(TopUp):
